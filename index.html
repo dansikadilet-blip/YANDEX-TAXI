@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Яндекс Go - Тарифтер</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f3f3;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .map-preview {
+            height: 100vh;
+            width: 100%;
+            background: #e5e7eb;
+            position: fixed;
+            top: 0;
+            z-index: 0;
+        }
+
+        .bottom-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 28px 28px 0 0;
+            z-index: 20;
+            padding: 20px;
+            box-shadow: 0 -10px 25px rgba(0,0,0,0.1);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .input-field {
+            border: none;
+            outline: none;
+            width: 100%;
+            padding: 6px 0;
+            font-size: 1rem;
+            background: transparent;
+        }
+
+        .tariff-card {
+            min-width: 90px;
+            padding: 12px 8px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            background: #f9f9f9;
+            transition: all 0.2s;
+        }
+
+        .tariff-card.active {
+            border-color: #fce000;
+            background: #fffbe6;
+        }
+
+        .yandex-logo {
+            background: #fce000;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 900;
+            display: inline-block;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        #driverModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+    <div class="map-preview">
+        <!-- Жасалма карта фон -->
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100%" height="100%" fill="#e5e7eb" />
+            <path d="M0 100 L800 100 M0 300 L800 300 M200 0 L200 600" stroke="#d1d5db" stroke-width="20" fill="none" />
+        </svg>
+    </div>
+
+    <div class="fixed top-6 left-6 z-30">
+        <div class="yandex-logo">
+            <span class="text-red-600">Я</span>ндекс Go
+        </div>
+    </div>
+
+    <div class="bottom-panel no-scrollbar">
+        <div class="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-6"></div>
+
+        <!-- Даректер -->
+        <div class="bg-gray-50 rounded-2xl p-4 space-y-3 mb-6">
+            <div class="flex items-center space-x-4">
+                <div class="w-2.5 h-2.5 bg-green-500 rounded-full"></div>
+                <div class="w-full">
+                    <p class="text-[10px] text-gray-400 font-bold uppercase">Дарегиңиз</p>
+                    <input type="text" placeholder="Кайдан алып кетели?" class="input-field border-b border-gray-100 focus:border-yellow-400">
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="w-2.5 h-2.5 bg-red-500 rounded-full"></div>
+                <div class="w-full">
+                    <p class="text-[10px] text-gray-400 font-bold uppercase">Бара турган жер</p>
+                    <input type="text" placeholder="Кайда барасыз?" class="input-field focus:border-yellow-400">
+                </div>
+            </div>
+        </div>
+
+        <!-- Тарифтердин тизмеси -->
+        <p class="text-sm font-bold mb-3 px-1 text-gray-800">Тарифти тандаңыз:</p>
+        <div class="flex space-x-3 overflow-x-auto pb-6 no-scrollbar">
+            <div class="tariff-card active" onclick="select(this)">
+                <span class="text-2xl mb-1">👥</span>
+                <span class="text-[10px] font-bold">Чогуу</span>
+                <span class="text-[10px] text-gray-500">110 сом</span>
+            </div>
+            <div class="tariff-card" onclick="select(this)">
+                <span class="text-2xl mb-1">🚕</span>
+                <span class="text-[10px] font-bold">Эконом</span>
+                <span class="text-[10px] text-gray-500">368 сом</span>
+            </div>
+            <div class="tariff-card" onclick="select(this)">
+                <span class="text-2xl mb-1">✨</span>
+                <span class="text-[10px] font-bold">Комфорт</span>
+                <span class="text-[10px] text-gray-500">478 сом</span>
+            </div>
+            <div class="tariff-card" onclick="select(this)">
+                <span class="text-2xl mb-1">⭐</span>
+                <span class="text-[10px] font-bold">Комфорт+</span>
+                <span class="text-[10px] text-gray-500">593 сом</span>
+            </div>
+            <div class="tariff-card" onclick="select(this)">
+                <span class="text-2xl mb-1">🎩</span>
+                <span class="text-[10px] font-bold">Бизнес</span>
+                <span class="text-[10px] text-gray-500">684 сом</span>
+            </div>
+            <div class="tariff-card" onclick="select(this)">
+                <span class="text-2xl mb-1">🚐</span>
+                <span class="text-[10px] font-bold">Минивэн</span>
+                <span class="text-[10px] text-gray-500">789 сом</span>
+            </div>
+        </div>
+
+        <!-- Доставка бөлүмү -->
+        <p class="text-sm font-bold mb-3 px-1 text-gray-800">Жеткирүү (Доставка):</p>
+        <div class="flex space-x-3 overflow-x-auto pb-6 no-scrollbar">
+            <div class="tariff-card" onclick="select(this)">
+                <span class="text-2xl mb-1">🛵</span>
+                <span class="text-[10px] font-bold">Мопед</span>
+                <span class="text-[10px] text-gray-500">156 сом</span>
+            </div>
+            <div class="tariff-card" onclick="select(this)">
+                <span class="text-2xl mb-1">🚗</span>
+                <span class="text-[10px] font-bold">Жеңил унаа</span>
+                <span class="text-[10px] text-gray-500">269 сом</span>
+            </div>
+            <div class="tariff-card" onclick="select(this)">
+                <span class="text-2xl mb-1">🚚</span>
+                <span class="text-[10px] font-bold">Чоң унаа</span>
+                <span class="text-[10px] text-gray-500">450 сом</span>
+            </div>
+        </div>
+
+        <button onclick="showDriver()" class="w-full bg-[#fce000] active:scale-95 transition-transform py-4 rounded-2xl font-black text-xl shadow-lg mt-2">
+            ЗАКАЗ БЕРҮҮ
+        </button>
+    </div>
+
+    <!-- Модал -->
+    <div id="driverModal">
+        <div class="bg-white p-6 rounded-3xl w-full max-w-sm text-center shadow-2xl">
+            <div class="text-5xl mb-4">👨‍✈️</div>
+            <h2 class="text-xl font-bold mb-2">Заказ кабыл алынды!</h2>
+            <div class="bg-yellow-50 p-4 rounded-2xl mb-6">
+                <p class="text-gray-500 text-xs mb-1 uppercase font-bold">Айдоочунун номери:</p>
+                <a href="tel:+996555123456" class="text-2xl font-black text-blue-600">+996 555 123 456</a>
+                <p class="text-sm mt-2 font-semibold">Аты: Улан</p>
+            </div>
+            <button onclick="closeModal()" class="w-full bg-black text-white py-3 rounded-xl font-bold">Түшүнүктүү</button>
+        </div>
+    </div>
+
+    <script>
+        function select(el) {
+            document.querySelectorAll('.tariff-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function showDriver() {
+            document.getElementById('driverModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('driverModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
